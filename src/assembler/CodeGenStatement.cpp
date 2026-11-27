@@ -229,9 +229,12 @@ llvm::Value* MethodCall::codeGen(CodeGenContext& context)
     if (_arguments != nullptr) {
         std::size_t arg_size = _arguments->size() + args.size();
         if (func->arg_size() != arg_size) {
-            llog::bug("call name : ", cname,
+            llog::bug("call name : ", cname, " arg size:", _arguments->size(),
+                      " args:", args.size(),
                       ", func arg size:", func->arg_size(),
-                      ", not eq call arg size:", _arguments->size());
+                      ", not eq call arg size:", _arguments->size(),
+                      " line:", _codeLine, " path:", _path);
+
             context.DontRun();
 #ifdef E2L_DEBUG
             ExitCode("MethodCall");
@@ -354,13 +357,13 @@ void MethodCall::callNameSpaceInit(CodeGenContext& context,
  *  Parameters:
  *  - size_t  arg
  *  Description:
- *
+ *   这儿还得优化才行，否则用户会乱
  * ============================================
  */
 void MethodCall::DebugLoc()
 {
-    std::array<std::string, 5> diff_str{"FPrint", "echo", "log", "StoreId",
-                                        "Array"};
+    std::array<std::string, 5> diff_str{"FPrint", "Array", "StoreId", "echo",
+                                        "log"};
 
     if (_arguments == nullptr) {
         _arguments = MALLOC(ExpressionList);
@@ -376,36 +379,47 @@ void MethodCall::DebugLoc()
     }
 
     bool diff = false;
+    size_t idx = 0;
+
     std::string::size_type isfound;
     std::string find_str = _id->name();
     for (std::string key : diff_str) {
         isfound = find_str.find(key);
+        if (idx > 2) {
+            if (find_str.length() != key.length()) {
+                isfound = std::string::npos;
+            }
+        }
+        idx++;
+
         if (isfound != std::string::npos) {
             diff = true;
             break;
         }
     }
 
-    if (diff) {
-        std::string vname = "";
-
-        if (_arguments->size() > 0) {
-            if (_arguments->at(0)->getType() == NodeType::_identifier) {
-                Identifier* id = (Identifier*)_arguments->at(0);
-                vname = id->name();
-            }
-            StrObj* vn = MALLOC(StrObj, vname, true);
-            _arguments->push_back(vn);
-        }
-
-        e2::Number* line =
-            MALLOC(Number, (Int_e)_codeLine, _codeLine, _path.c_str());
-        line->genuine();
-        _arguments->push_back(line);
-
-        StrObj* str = MALLOC(StrObj, _path, true);
-        _arguments->push_back(str);
+    if (diff == false) {
+        return;
     }
+    std::string vname = "";
+
+    if (_arguments->size() > 0) {
+        if (_arguments->at(0)->getType() == NodeType::_identifier) {
+            Identifier* id = (Identifier*)_arguments->at(0);
+            vname = id->name();
+        }
+        StrObj* vn = MALLOC(StrObj, vname, true);
+        _arguments->push_back(vn);
+    }
+
+    e2::Number* line =
+        MALLOC(Number, (Int_e)_codeLine, _codeLine, _path.c_str());
+    line->genuine();
+    _arguments->push_back(line);
+
+    StrObj* str = MALLOC(StrObj, _path, true);
+    _arguments->push_back(str);
+
 } /* -----  end of function MethodCall::DebugLoc  ----- */
 
 /*

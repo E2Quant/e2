@@ -44,9 +44,9 @@
 
 #ifndef E2LSP_INC
 #define E2LSP_INC
+#include <array>
 #include <cstddef>
 #include <string>
-#include <thread>
 #include <vector>
 
 #include "ast/ParserCtx.hpp"
@@ -60,14 +60,16 @@
 namespace e2 {
 
 struct __ContentChangesType {
-    std::string source;
-    std::string search_key;
-    std::size_t search_pos_start;
+    std::string source = "";
+    std::string search_key = "";
+    std::string end_character = "";
+    std::size_t search_pos_start = 0;
 
     void clean()
     {
         source = "";
         search_key = "";
+        end_character = "";
         search_pos_start = 0;
     }
 }; /* ----------  end of struct __ContentChangesType  ---------- */
@@ -300,8 +302,7 @@ private:
 
     void init_data();
     std::string trim(const std::string& str);
-    int split(const std::string& str, const std::string& split_str,
-              ContentChangesType&);
+    int split(const std::string& str, ContentChangesType&);
     RequestMessage read_message(FILE*);
 
     bool route(RequestMessage);
@@ -323,8 +324,8 @@ private:
 
     IOStream& _stream;
 
-    const std::string WHITESPACE = " \n\r\t\f\v";
-
+    const std::string WHITESPACE = " (){},;\n\r\t\f\v";
+    const std::array<std::string, 3> SPECIAL = {" ", "(", "{"};
     ContentChangesType _change_text;
 
     LspThreadPool _pool;

@@ -44,12 +44,12 @@
 
 #ifndef LOG_INC
 #define LOG_INC
-#include <ctime>
 #include <sys/stat.h>
 #include <unistd.h>
 
 #include <cstdarg>
 #include <cstdio>
+#include <ctime>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -90,11 +90,16 @@ void log_cout(const char* file, const char* functionName, long lineNumber,
               std::string color, Args&&... args)
 {
     std::time_t t = std::time(nullptr);
-    
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    struct tm ltm;
+    localtime_r(&ts.tv_sec, &ltm);
+    struct tm* ttm = std::localtime(&t);
+
 #ifdef DEBUG
-    std::cout << KCYN
-              << std::put_time(std::localtime(&t), "%Y-%m-%d %H:%M:%S %Z")
-              << ":" << getpid() << "=>[" << base_name(std::string(file))
+    std::cout << KCYN << std::put_time(ttm, "%Y-%m-%d %H:%M:%S") << "."
+              << (ts.tv_nsec / 1000000L) << std::put_time(ttm, " %Z") << ":"
+              << getpid() << "=>[" << base_name(std::string(file))
               << "::" << functionName << " line." << lineNumber << "] " << RST
               << color;
     (std::cout << ... << args) << RST << std::endl;
@@ -114,8 +119,9 @@ void log_cout(const char* file, const char* functionName, long lineNumber,
     char log_file[256] = {0};
     snprintf(log_file, 256, "%s/e2l_bug_%d.log", _dir, getpid());
     std::ofstream cout(log_file, std::ios::app);
-    cout << KCYN << std::put_time(std::localtime(&t), "%Y-%m-%d %H:%M:%S %Z")
-         << ":" << getpid() << "=>[" << base_name(std::string(file))
+    cout << KCYN << std::put_time(ttm, "%Y-%m-%d %H:%M:%S") << "."
+         << (ts.tv_nsec / 1000000L) << std::put_time(ttm, " %Z") << ":"
+         << getpid() << "=>[" << base_name(std::string(file))
          << "::" << functionName << " line." << lineNumber << "] " << RST
          << color;
     (cout << ... << args) << RST << std::endl;

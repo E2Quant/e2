@@ -50,6 +50,7 @@
 #include <llvm/Support/Casting.h>
 #include <string.h>
 
+#include <array>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
@@ -971,14 +972,22 @@ void CodeGenContext::ExternBuildInt(void* fun, size_t args, std::string& fname,
 {
     ArgType arg;
 
-    std::array<std::string, 5> diff_str{"FPrint", "echo", "log", "StoreId",
-                                        "Array"};
+    std::array<std::string, 5> diff_str{"FPrint", "Array", "StoreId", "echo",
+                                        "log"};
     std::string::size_type isfound;
     llvm::Type* DoublePtrTy = nullptr;
     size_t ptr1 = 0, ptr2 = 0;
+    size_t idx = 0;
+
     // 代码好难看，以后再优化吧
     for (std::string key : diff_str) {
         isfound = fname.find(key);
+        if (idx > 2) {
+            if (fname.length() != key.length()) {
+                isfound = std::string::npos;
+            }
+        }
+        idx++;
         if (isfound != std::string::npos) {
             DoublePtrTy = E2LPtrType(_llvmContext);
             if (args < 3) {
@@ -1395,7 +1404,8 @@ llvm::Instruction* CodeGenContext::getNameSpaceVarAccessInst(
     llvm::Instruction* instr = block_ns_var_current(var_name);
 
     if (instr != nullptr) {
-        llog::echo("instr is null", ns, " var_name:", var_name);
+        // llog::echo("instr is null ns:", ns, " var_name:", var_name, "
+        // path:");
         return instr;
     }
 

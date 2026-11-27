@@ -164,7 +164,7 @@ void LspLsif::system_keyword(const char* e2l_json_file)
     ei.ek = ElementKind::_ek_keyword;
     if (e2l_json_file != NULL) {
         int is_file = access(e2l_json_file, R_OK);
-        llog::echo("is_file:", is_file);
+        // llog::echo("is_file:", is_file);
         printf("ptha:%s\n", e2l_json_file);
         if (is_file != 0) {
             return;
@@ -184,7 +184,10 @@ void LspLsif::system_keyword(const char* e2l_json_file)
             body_size = jdata[key]["body"].size();
             for (auto it : jdata[key]["body"]) {
                 ei.insertText += it;
-                ei.insertText += enter;
+                body_size--;
+                if (body_size > 0) {
+                    ei.insertText += enter;
+                }
             }
 
             preparedInsert(ei);
@@ -215,7 +218,10 @@ void LspLsif::system_keyword(const char* e2l_json_file)
                     body_size = jdata[key]["body"].size();
                     for (auto it : jdata[key]["body"]) {
                         ei.insertText += it;
-                        ei.insertText += enter;
+                        body_size--;
+                        if (body_size > 0) {
+                            ei.insertText += enter;
+                        }
                     }
                 }
 

@@ -130,7 +130,7 @@ struct CompletionItemApplyKinds {
      *
      * @since 3.18.0
      */
-    ApplyKind commitCharacters = ApplyKind::Merge;
+    ApplyKind commitCharacters = ApplyKind::Replace;
 
     /**
      * Specifies whether the `data` field on a completion will replace or

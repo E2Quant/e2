@@ -152,6 +152,11 @@ bool DocumentSync::DidChange(RequestMessage request_msg,
     }
     if (request_msg.params["contentChanges"][0].count("range")) {
         change_text = request_msg.params["contentChanges"][0]["text"];
+
+        if (request_msg.params["contentChanges"][0]["range"]["end"]["line"] >
+            request_msg.params["contentChanges"][0]["range"]["start"]["line"]) {
+            change_text = change_text.substr(0, change_text.length() - 1);
+        }
     }
 
     return true;
@@ -244,7 +249,7 @@ CompletionList LanguageFeatures::Completion(
         item.label = it.value;
         // 多个提示的时候用来排序的
         item.sortText = it.value + "_" + it.insertText;
-
+        item.insertText = "";
         // 最终插入的内容,这个可能会更准确点 textEdit, 以后再优化吧
         if (it.insertText.length() == 0) {
             item.textEdit.newText = it.value;
@@ -256,7 +261,6 @@ CompletionList LanguageFeatures::Completion(
         }
 
         item.textEdit.range.start = pos;
-        // item.textEdit.range.end = pos;
 
         switch (it.ek) {
             case e2::ElementKind::_ek_fun:
@@ -409,7 +413,16 @@ CompletionList LanguageFeatures::Completion(
                 "path:\n" + it.code_uri + "\ndoc:\n" + item.textEdit.newText;
         }
 
-        item.textEdit.range.end.line = pos.line;
+        if (search_key.end_character.length() > 0) {
+            item.textEdit.newText += search_key.end_character;
+        }
+
+        if (item.textEdit.newText.length() < pos.line) {
+            item.textEdit.range.end.line = item.textEdit.newText.length();
+        }
+        else {
+            item.textEdit.range.end.line = pos.line;
+        }
 
         if (it.code_uri.length() == 0) {
             item.data = ejson.toDict("doc_uri", _current_uri);
@@ -897,22 +910,55 @@ bool LSPTransport::route(RequestMessage request_msg)
             if (is_change) {
 #ifdef E2L_DEBUG
 
-                llog::info("didchange:", change_text,
+                llog::info("in didchange:", change_text,
                            " size:", change_text.length());
 #endif
                 if (change_text.length() < 2) {
                     _change_text.clean();
                 }
                 else {
-                    int rnum = split(change_text, " ", _change_text);
+                    int rnum = split(change_text, _change_text);
+
 #ifdef E2L_DEBUG
 
-                    llog::info("didchange:", _change_text.source,
+                    llog::info("out source didchange:", _change_text.source,
                                " search:", _change_text.search_key,
                                " pos start:", _change_text.search_pos_start);
 #endif
-                    if (rnum == 0) {
+                    if (rnum < 2) {
                         _change_text.clean();
+                    }
+                    else {
+                        std::string::size_type end_chart =
+                            change_text.find_last_of(_change_text.search_key);
+
+                        std::size_t end_leng =
+                            end_chart + _change_text.search_key.length() - 1;
+
+                        if (end_leng <= change_text.length()) {
+                            _change_text.end_character = change_text.substr(
+                                end_leng, change_text.length());
+
+                            llog::info("end leng:", end_leng,
+                                       " end:", _change_text.end_character);
+
+                            end_chart =
+                                _change_text.end_character.find_last_not_of(
+                                    "\n\r\t");
+                            if (end_chart != std::string::npos) {
+                                _change_text.end_character =
+                                    _change_text.end_character.substr(
+                                        0, end_chart + 1);
+                            }
+                        }
+                        else {
+                            _change_text.end_character = "";
+                        }
+#ifdef E2L_DEBUG
+
+                        llog::info("end_chart:", end_chart,
+                                   " end str:", _change_text.end_character);
+#endif
                     }
                 }
             }
@@ -1187,17 +1233,28 @@ std::string LSPTransport::trim(const std::string& str)
 #endif
         return "";
     }
-    size_t start = str.find_first_not_of(WHITESPACE);
-    if (start == std::string::npos) {
+    std::string ret = std::move(str);
+    size_t start, end;
+    do {
+        start = ret.find_first_not_of(WHITESPACE);
+        if (start == std::string::npos) {
 #ifdef E2L_DEBUG
-        llog::echo("str empty find first");
+            llog::echo("str empty find first");
 #endif
-        return "";
-    }  // 字符串仅由空白字符组成
+            return "";
+        }  // 字符串仅由空白字符组成
 
-    size_t end = str.find_last_not_of(WHITESPACE);
-    std::string ret = str.substr(start, end - start + 1);
+        end = ret.find_last_not_of(WHITESPACE);
 
+        ret = ret.substr(start, end - start + 1);
+#ifdef E2L_DEBUG
+
+        llog::echo("start:", start, " end:", end, " ret:", ret);
+#endif
+        if (end == 0 || end == std::string::npos || end <= ret.length()) {
+            break;
+        }
+    } while (true);
     return ret;
 } /* -----  end of function LSPTransport::trim  ----- */
 
@@ -1212,33 +1269,37 @@ std::string LSPTransport::trim(const std::string& str)
  *
  * ============================================
  */
-int LSPTransport::split(const std::string& str, const std::string& split_str,
-                        ContentChangesType& dest)
+int LSPTransport::split(const std::string& str, ContentChangesType& dest)
 {
-    int ret = 0;
-    std::string::size_type n;
+    std::string::size_type n = std::string::npos;
     std::string node = trim(str);
-    // std::string value = "";
-
+    std::size_t idx = 0;
     dest.source = node;
     dest.search_pos_start = 0;
+
+    if (node.length() < 2) {
+        return node.length();
+    }
+
     do {
-        if (node.length() < 2) {
-            return ret;
-        }
-        n = node.find(split_str);
+        idx = 0;
+        do {
+            n = node.find(SPECIAL[idx]);
+            idx++;
+        } while (n == std::string::npos && idx < SPECIAL.size());
 
         if (n != std::string::npos) {
             node = node.substr(n);
             dest.search_pos_start += n;
         }
+        llog::echo("node:", node, " n:", n);
         node = trim(node);
-        ret++;
+
         dest.search_key = node;
+        llog::echo("trim node:", node);
+    } while (n != std::string::npos && node.length() > 2);
 
-    } while (n != std::string::npos && node.length() > 0);
-
-    return ret;
+    return node.length();
 } /* -----  end of function LSPTransport::split  ----- */
 
 /*

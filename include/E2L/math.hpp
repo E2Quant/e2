@@ -63,8 +63,8 @@ namespace e2l {
  *
  * ============================================
  */
-void Array(e2::Int_e, e2::Int_e, const char *_vname, e2::Int_e loc,
-           const char *_path); /* -----  end of function Array  ----- */
+void Array(e2::Int_e, e2::Int_e, const char* _vname, e2::Int_e loc,
+           const char* _path); /* -----  end of function Array  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -78,8 +78,8 @@ void Array(e2::Int_e, e2::Int_e, const char *_vname, e2::Int_e loc,
  * ============================================
  */
 void ArrayFixed(
-    e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function FixedArray  ----- */
+    e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function FixedArray  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -93,8 +93,8 @@ void ArrayFixed(
  * ============================================
  */
 void ArrayShare(
-    e2::Int_e id, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function ArrayShare  ----- */
+    e2::Int_e id, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function ArrayShare  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -107,8 +107,8 @@ void ArrayShare(
  *
  * ============================================
  */
-void ArrayFill(e2::Int_e, e2::Int_e, const char *_vname, e2::Int_e loc,
-               const char *_path); /* -----  end of function ArrayFill  ----- */
+void ArrayFill(e2::Int_e, e2::Int_e, const char* _vname, e2::Int_e loc,
+               const char* _path); /* -----  end of function ArrayFill  ----- */
 /*
  * ===  FUNCTION  =============================
  *
@@ -121,8 +121,8 @@ void ArrayFill(e2::Int_e, e2::Int_e, const char *_vname, e2::Int_e loc,
  * ============================================
  */
 e2::Bool ArrayAdd(
-    e2::Int_e, e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function AddArray  ----- */
+    e2::Int_e, e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function AddArray  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -136,8 +136,8 @@ e2::Bool ArrayAdd(
  * ============================================
  */
 e2::Int_e ArrayLength(
-    e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function ArrayLength  ----- */
+    e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function ArrayLength  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -151,8 +151,8 @@ e2::Int_e ArrayLength(
  * ============================================
  */
 e2::Int_e ArraySize(
-    e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function ArraySize  ----- */
+    e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function ArraySize  ----- */
 /*
  * ===  FUNCTION  =============================
  *
@@ -165,8 +165,8 @@ e2::Int_e ArraySize(
  * ============================================
  */
 e2::Int_e ArrayGet(
-    e2::Int_e, e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function GetArray  ----- */
+    e2::Int_e, e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function GetArray  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -180,8 +180,8 @@ e2::Int_e ArrayGet(
  * ============================================
  */
 e2::Int_e ArrayLast(
-    e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function LastArray  ----- */
+    e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function LastArray  ----- */
 /*
  * ===  FUNCTION  =============================
  *
@@ -194,8 +194,8 @@ e2::Int_e ArrayLast(
  * ============================================
  */
 e2::Bool ArrayUpdate(
-    e2::Int_e, e2::Int_e, e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function UpdateArray  ----- */
+    e2::Int_e, e2::Int_e, e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function UpdateArray  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -209,8 +209,8 @@ e2::Bool ArrayUpdate(
  * ============================================
  */
 e2::Int_e ArrayMax(
-    e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function ArrayMax  ----- */
+    e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function ArrayMax  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -224,8 +224,8 @@ e2::Int_e ArrayMax(
  * ============================================
  */
 e2::Int_e ArrayMin(
-    e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function ArrayMin  ----- */
+    e2::Int_e, const char* _vname, e2::Int_e loc,
+    const char* _path); /* -----  end of function ArrayMin  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -358,8 +358,20 @@ e2::Int_e Floor(e2::Int_e); /* -----  end of function Floor  ----- */
  *  Returns natural logarithm
  * ============================================
  */
-void Log(); /* -----  end of function Log  ----- */
+e2::Int_e Log(e2::Int_e); /* -----  end of function Log  ----- */
 
+/*
+ * ===  FUNCTION  =============================
+ *
+ *         Name:  Log2
+ *  ->  void *
+ *  Parameters:
+ *  - size_t  arg
+ *  Description:
+ *
+ * ============================================
+ */
+e2::Int_e Log2(e2::Int_e); /* -----  end of function Log2  ----- */
 /*
  * ===  FUNCTION  =============================
  *
@@ -371,7 +383,7 @@ void Log(); /* -----  end of function Log  ----- */
  *  Returns the logarithm of a number by base 10
  * ============================================
  */
-void Log10(); /* -----  end of function Log10  ----- */
+e2::Int_e Log10(e2::Int_e); /* -----  end of function Log10  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -449,7 +461,7 @@ void Mod(); /* -----  end of function Mod  ----- */
  *  Raises the base to the specified power
  * ============================================
  */
-void Pow(); /* -----  end of function Pow  ----- */
+e2::Int_e Pow(e2::Int_e, e2::Int_e); /* -----  end of function Pow  ----- */
 
 /*
  * ===  FUNCTION  =============================
@@ -514,8 +526,8 @@ e2::Int_e Sqrt(e2::Int_e); /* -----  end of function Sqrt  ----- */
  *
  * ============================================
  */
-e2::Int_e Stdev(e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function Stdev  ----- */
+e2::Int_e Stdev(e2::Int_e, const char* _vname, e2::Int_e loc,
+                const char* _path); /* -----  end of function Stdev  ----- */
 /*
  * ===  FUNCTION  =============================
  *
@@ -553,8 +565,8 @@ void Tan(); /* -----  end of function Tan  ----- */
  *
  * ============================================
  */
-e2::Int_e Sum(e2::Int_e, e2::Int_e, const char *_vname, e2::Int_e loc,
-    const char *_path); /* -----  end of function Sum  ----- */
+e2::Int_e Sum(e2::Int_e, e2::Int_e, const char* _vname, e2::Int_e loc,
+              const char* _path); /* -----  end of function Sum  ----- */
 /*
  * ===  FUNCTION  =============================
  *
